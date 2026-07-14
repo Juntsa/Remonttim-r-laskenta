@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>T3/T4 Remonttilaskuri v3</title>
+<style>
+:root{
+  --bg:#f0f2f5;--panel:#fff;--ink:#14202b;--muted:#68747f;--line:#dce1e7;
+  --navy:#10263f;--navy2:#163654;--accent:#f28c28;--accent2:#ffab52;
+  --good:#177245;--warn:#a66000;--bad:#b42318;--soft:#eef2f5;
+  --navh:58px;--headerh:52px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,Inter,Segoe UI,Arial,sans-serif;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit}
+input,select{-webkit-appearance:none;appearance:none}
+
+/* ── HEADER ── */
+.app-header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;height:var(--headerh);padding:0 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:30}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#132a42;font-weight:900;font-size:13px;flex-shrink:0}
+.brand h1{font-size:15px;font-weight:800;margin:0;line-height:1.1}
+.brand p{margin:1px 0 0;color:#b8cfe0;font-size:10px}
+.header-actions{display:flex;gap:6px}
+.hbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.hbtn:active{background:rgba(255,255,255,.22)}
+.hbtn.accent{background:var(--accent);border-color:var(--accent);color:var(--navy)}
+
+/* ── SCROLL AREA ── */
+.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--navh) + 16px)}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{height:var(--navh);background:#fff;border-top:1px solid var(--line);display:flex;flex-shrink:0;z-index:30;box-shadow:0 -2px 10px rgba(0,0,0,.07)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:0;background:0;color:var(--muted);font-size:10px;font-weight:700;padding:6px 2px;transition:.15s}
+.nav-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active{color:var(--accent)}
+.nav-item.active svg{stroke:var(--accent)}
+
+/* ── VIEWS ── */
+.view{display:none;padding:12px 12px 0}
+.view.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:900;color:var(--navy);margin:0 0 12px;display:flex;align-items:center;gap:7px}
+.card-title .badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#fff3e5;color:#8b4e00;border:1px solid #ffd6a7}
+
+/* ── FORM ELEMENTS ── */
+.field{margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:11px;font-weight:800;color:#53606c;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid #cfd7de;border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink);font-size:15px}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(242,140,40,.15)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-row.three{grid-template-columns:1fr 1fr 1fr}
+.field input[readonly]{background:#f0f3f6;color:var(--navy);font-weight:800}
+.select-wrap{position:relative}
+.select-wrap::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted);font-size:14px}
+.select-wrap select{padding-right:30px}
+
+/* ── KPI BOXES ── */
+.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpi{background:linear-gradient(160deg,#fff,#f8fafb);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.kpi .k-label{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.kpi .k-val{font-size:20px;font-weight:900;color:var(--navy);margin-top:3px;line-height:1}
+.kpi .k-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.kpi.a{border-left:4px solid var(--accent)}
+.kpi.g{border-left:4px solid var(--good)}
+.kpi.n{border-left:4px solid var(--navy)}
+
+/* ── FACTOR BOX ── */
+.factor-box{background:#f7fafc;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.factor-big{font-size:36px;font-weight:900;color:var(--navy);line-height:1}
+.factor-label{font-size:11px;color:var(--muted);margin-bottom:6px}
+.factor-rows{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.factor-row-item{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px;color:#53606c}
+.factor-row-item:last-child{border-bottom:0}
+.factor-row-item strong{color:var(--ink)}
+.formula-line{font-family:Consolas,monospace;background:var(--navy);color:#eaf2f8;border-radius:7px;padding:9px 11px;font-size:12px;margin-top:10px;word-break:break-all}
+
+/* ── NOTICE ── */
+.notice{border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:10px;line-height:1.5}
+.notice.info{background:#fff8e8;border:1px solid #f6d48b;color:#6d4a00}
+.notice.good{background:#edf8f2;border:1px solid #b9dfca;color:#145b38}
+.notice.bad{background:#fff1f0;border:1px solid #ffc9c5;color:#8a1c13}
+
+/* ── SUMMARY TABLE ── */
+.sum-table{width:100%}
+.sum-table td{padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.sum-table td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.sum-table .sum-total td{font-size:16px;color:var(--navy);border-top:2px solid var(--navy);border-bottom:0;padding-top:10px;font-weight:900}
+.sum-table .sum-grand td{font-size:19px;color:var(--good);border-top:2px solid var(--good);border-bottom:0;padding-top:10px;font-weight:900}
+
+/* ── TASK TABLE (mobile cards) ── */
+.task-search{width:100%;border:1.5px solid #cfd7de;border-radius:8px;padding:10px 12px;font-size:15px;margin-bottom:10px;display:block}
+.task-search:focus{outline:none;border-color:var(--accent)}
+.task-cat-header{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--navy);background:#eaf0f5;border-radius:6px;padding:5px 9px;margin:8px 0 4px}
+.task-card{background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 12px;margin-bottom:6px;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+.task-card-name{font-size:13px;font-weight:700;color:var(--ink)}
+.task-card-note{font-size:11px;color:var(--muted);margin-top:2px}
+.task-card-meta{font-size:11px;color:var(--muted);margin-top:3px}
+.task-card-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.qty-input{width:82px;border:1.5px solid #cfd7de;border-radius:7px;padding:8px 10px;text-align:right;font-size:15px;font-weight:700;color:var(--ink)}
+.qty-input:focus{outline:none;border-color:var(--accent)}
+.t4-display{font-size:12px;color:var(--muted);text-align:right}
+.t4-display.has-val{color:var(--navy);font-weight:800}
+.task-unit{font-size:11px;color:var(--muted);text-align:right}
+
+/* ── ENGINE TABLE (desktop-style but scrollable) ── */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.eng-table{border-collapse:collapse;width:100%;min-width:860px}
+.eng-table th{background:#eef2f5;color:#344451;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.04em;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.eng-table td{padding:7px 9px;border-bottom:1px solid #edf0f2;font-size:13px;vertical-align:middle}
+.eng-table tr:hover td{background:#fffaf4}
+.eng-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.eng-foot td{font-weight:900;background:#eef2f5;font-size:13px}
+
+/* ── DATABASE ── */
+.db-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+.db-table{border-collapse:collapse;width:100%;min-width:700px}
+.db-table th{background:#eef2f5;color:#344451;font-size:10px;text-transform:uppercase;letter-spacing:.04em;padding:8px;border-bottom:1px solid var(--line)}
+.db-table td{padding:6px 8px;border-bottom:1px solid #edf0f2}
+.db-input{width:100%;min-width:60px;border:1px solid #d0d7de;border-radius:5px;padding:5px 7px;font-size:12px}
+.db-input:focus{outline:none;border-color:var(--accent)}
+.btn-del{background:#fff1f0;color:var(--bad);border:1px solid #ffd2cf;border-radius:5px;padding:5px 8px;font-size:11px;cursor:pointer;white-space:nowrap}
+
+/* ── HISTORIA ── */
+.hist-empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.hist-empty svg{width:48px;height:48px;stroke:var(--line);fill:none;stroke-width:1.5;margin-bottom:12px;display:block;margin-left:auto;margin-right:auto}
+.hist-card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px;margin-bottom:10px}
+.hist-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.hist-name{font-size:14px;font-weight:800;color:var(--navy)}
+.hist-date{font-size:11px;color:var(--muted)}
+.hist-meta{font-size:12px;color:var(--muted);margin-bottom:10px}
+.hist-kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.hist-kpi{background:#f7fafc;border-radius:7px;padding:8px}
+.hist-kpi .hk-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.hist-kpi .hk-val{font-size:15px;font-weight:900;color:var(--navy);margin-top:2px}
+.hist-kpi .hk-actual{font-size:12px;margin-top:2px}
+.hist-kpi .hk-actual.over{color:var(--bad)}
+.hist-kpi .hk-actual.under{color:var(--good)}
+.hist-kpi .hk-actual.ok{color:var(--muted)}
+.hist-actions{display:flex;gap:7px}
+.btn-sm{border-radius:7px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--line)}
+.btn-primary{background:var(--accent);color:var(--navy);border-color:var(--accent)}
+.btn-ghost{background:#f7fafc;color:var(--navy)}
+.btn-danger{background:#fff1f0;color:var(--bad);border-color:#ffd2cf}
+
+/* ── ACTUALS MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.modal-overlay.hidden{display:none}
+.modal{background:#fff;border-radius:16px 16px 0 0;padding:20px 16px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:900;color:var(--navy);margin:0 0 4px}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:16px}
+.modal-close{position:absolute;top:16px;right:16px;background:0;border:0;font-size:22px;color:var(--muted);cursor:pointer;line-height:1}
+
+/* ── COMPARISON TABLE ── */
+.comp-table{width:100%;border-collapse:collapse;margin-top:10px}
+.comp-table th{font-size:10px;text-transform:uppercase;color:var(--muted);font-weight:800;padding:6px 0;border-bottom:1px solid var(--line);text-align:right}
+.comp-table th:first-child{text-align:left}
+.comp-table td{padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px;vertical-align:middle}
+.comp-table td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.delta-pos{color:var(--bad);font-weight:800}
+.delta-neg{color:var(--good);font-weight:800}
+.delta-ok{color:var(--muted)}
+
+/* ── STAT BOXES for history averages ── */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat-box{background:#f7fafc;border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.stat-box .sb-label{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.stat-box .sb-val{font-size:17px;font-weight:900;color:var(--navy);margin-top:3px}
+.stat-box .sb-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:calc(var(--navh) + 12px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:200;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--bad)}
+
+/* ── PRINT ── */
+@media print{.bottom-nav,.app-header,.toast,.modal-overlay{display:none!important}.scroll-area{overflow:visible;height:auto}.view.active{padding:10px}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="brand">
+    <div class="logo">T3/4</div>
+    <div>
+      <h1>Remonttilaskuri v3</h1>
+      <p>T3 · T4 · Kitka · Kustannus · Historia</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="hbtn accent" id="saveBtn">💾</button>
+    <button class="hbtn" id="menuBtn">⋯</button>
+  </div>
+</header>
+
+<!-- SCROLL AREA -->
+<div class="scroll-area" id="scrollArea">
+
+  <!-- ═══ VIEW: LASKENTA ═══ -->
+  <div class="view active" id="view-laskenta">
+
+    <div class="card">
+      <div class="card-title">Kohteen tiedot</div>
+      <div class="field"><label>Kohteen nimi</label><input id="projectName" placeholder="Esim. Asunto A 12"></div>
+      <div class="field-row">
+        <div class="field"><label>Asiakas</label><input id="customer" placeholder="Nimi"></div>
+        <div class="field"><label>Laskelman tekijä</label><input id="estimator" placeholder="Nimi"></div>
+      </div>
+      <div class="field"><label>Osoite</label><input id="address" placeholder="Työmaan osoite"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Työmaan olosuhteet</div>
+      <div class="field-row">
+        <div class="field"><label>Kerros</label><input type="number" min="1" max="20" step="1" id="floor" value="1"></div>
+        <div class="field"><label>Perus-T4-kerroin</label><input type="number" min="1" max="3" step="0.01" id="baseT4" value="1.25"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Hissi</label><div class="select-wrap"><select id="elevator"><option>Kyllä</option><option>Ei</option><option>Vain henkilöhissi</option></select></div></div>
+        <div class="field"><label>Pysäköinti</label><div class="select-wrap"><select id="parking"><option>Pihassa</option><option>Kadulla</option><option>&gt; 50 m</option></select></div></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Suojaustarve</label><div class="select-wrap"><select id="protection"><option>Normaali</option><option>Vaativa</option></select></div></div>
+        <div class="field"><label>Muu lisä [%]</label><input type="number" min="0" max="100" step="0.5" id="manualFriction" value="0"></div>
+      </div>
+      <div class="factor-box">
+        <div class="factor-label">Kokonaiskerroin T3 → T4 oikaistu</div>
+        <div class="factor-big" id="totalFactor">1,250</div>
+        <div class="factor-rows" id="factorList"></div>
+        <div class="formula-line" id="formulaLine"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Palkka ja sivukulut</div>
+      <div class="field-row">
+        <div class="field"><label>Tuntipalkka [€/tth]</label><input type="number" min="0" step="0.01" id="wageRate" value="19.56"></div>
+        <div class="field"><label>Työkustannus [€/T4-tth]</label><input id="effectiveHourCost" readonly value="33.25"></div>
+      </div>
+      <div class="field-row three">
+        <div class="field"><label>Työnantajamaksut [%]</label><input type="number" min="0" max="200" step="0.1" id="employerCostsPct" value="22"></div>
+        <div class="field"><label>Loma+sairaana [%]</label><input type="number" min="0" max="300" step="0.1" id="paidAbsencePct" value="48"></div>
+        <div class="field"><label>Materiaalihukka [%]</label><input type="number" min="0" max="100" step="0.5" id="wastePct" value="5"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Hinnoittelu</div>
+      <div class="field-row">
+        <div class="field"><label>Yleiskustannus [%]</label><input type="number" min="0" max="200" step="0.5" id="overheadPct" value="10"></div>
+        <div class="field"><label>Kate [% myyntihinnasta]</label><input type="number" min="0" max="95" step="0.5" id="marginPct" value="25"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>ALV [%]</label><input type="number" min="0" max="100" step="0.1" id="vatPct" value="0"></div>
+        <div class="field"><label>Muut suorat kulut [€]</label><input type="number" min="0" step="0.01" id="otherCosts" value="0"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Pohjatyön pikavalinta</div>
+      <div class="field-row">
+        <div class="field"><label>Seinäpinta-ala [m²]</label><input type="number" min="0" step="0.01" id="wallArea" value="0"></div>
+        <div class="field"><label>Pohjatyö</label><div class="select-wrap"><select id="wallCondition"><option value="none">Ei pohjatöitä</option><option value="patch">Kevyt paikkakittaus</option><option value="skim">Normaali ylitasoitus</option></select></div></div>
+      </div>
+      <button class="btn-sm btn-primary" id="applyWallBtn" style="width:100%;padding:10px">Aseta pohjatyö</button>
+    </div>
+
+  </div><!-- /view-laskenta -->
+
+  <!-- ═══ VIEW: TEHTÄVÄT ═══ -->
+  <div class="view" id="view-tehtavat">
+    <input class="task-search" id="taskSearch" placeholder="Hae työtehtävää…">
+    <div id="taskList"></div>
+    <div style="margin-bottom:10px">
+      <button class="btn-sm btn-ghost" id="clearQtyBtn" style="width:100%;padding:10px">Tyhjennä kaikki määrät</button>
+    </div>
+  </div>
+
+  <!-- ═══ VIEW: TULOKSET ═══ -->
+  <div class="view" id="view-tulokset">
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="k-label">T3 tehtäväaika</div><div class="k-val" id="kpiT3">0,00</div><div class="k-sub">tth puhdas suoritus</div></div>
+      <div class="kpi a"><div class="k-label">T4 ennen kitkaa</div><div class="k-val" id="kpiT4Base">0,00</div><div class="k-sub">tth × peruskerroin</div></div>
+      <div class="kpi g"><div class="k-label">T4 oikaistu</div><div class="k-val" id="kpiT4Adj">0,00</div><div class="k-sub">tth kustannuslaskennassa</div></div>
+      <div class="kpi n"><div class="k-label">Lisä T3:een</div><div class="k-val" id="kpiAdded">0,00</div><div class="k-sub">tth olosuhteet</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Kustannusrakenne</div>
+      <table class="sum-table">
+        <tr><td>Palkka T4-ajalta</td><td id="sumBaseWages">0,00 €</td></tr>
+        <tr><td>Työnantaja- ja palkkasivukulut</td><td id="sumLaborAdditions">0,00 €</td></tr>
+        <tr><td><strong>Työkustannus yhteensä</strong></td><td id="sumLabor">0,00 €</td></tr>
+        <tr><td>Materiaalit (hukalla)</td><td id="sumMaterials">0,00 €</td></tr>
+        <tr><td>Muut suorat kulut</td><td id="sumOther">0,00 €</td></tr>
+        <tr><td>Yleiskustannukset</td><td id="sumOverhead">0,00 €</td></tr>
+        <tr class="sum-total"><td>Omakustannushinta</td><td id="sumCost">0,00 €</td></tr>
+        <tr><td>Myyntihinta alv 0 %</td><td id="sumSale">0,00 €</td></tr>
+        <tr><td>ALV</td><td id="sumVat">0,00 €</td></tr>
+        <tr class="sum-grand"><td>Tarjous yhteensä</td><td id="sumGrand">0,00 €</td></tr>
+      </table>
+      <div id="marginNotice" class="notice info" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tehtäväerittely</div>
+      <div class="table-scroll">
+        <table class="eng-table">
+          <thead><tr>
+            <th>Tehtävä</th><th class="num">Määrä</th>
+            <th class="num">T3 tth</th><th class="num">T4 oik. tth</th>
+            <th class="num">Työ €</th><th class="num">Mat. €</th><th class="num">Yht. €</th>
+          </tr></thead>
+          <tbody id="engBody"></tbody>
+          <tfoot><tr class="eng-foot">
+            <td>YHTEENSÄ</td><td></td>
+            <td class="num" id="engT3">0,00</td><td class="num" id="engT4A">0,00</td>
+            <td class="num" id="engLabor">0,00 €</td><td class="num" id="engMat">0,00 €</td><td class="num" id="engTotal">0,00 €</td>
+          </tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tallenna historiaan <span class="badge">OPPIVUUS</span></div>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 12px">Kun kohde on valmis, syötä toteutuneet tunnit ja materiaalikustannus. Laskuri oppii vertaamaan laskennallisia arvoja toteutuneisiin.</p>
+      <div class="field-row">
+        <div class="field"><label>Toteutuneet tunnit [tth]</label><input type="number" min="0" step="0.1" id="actualHours" placeholder="Syötä toteutunut"></div>
+        <div class="field"><label>Toteutuneet materiaalit [€]</label><input type="number" min="0" step="1" id="actualMaterials" placeholder="Syötä toteutunut"></div>
+      </div>
+      <div class="field"><label>Huomio / oppi kohteesta</label><textarea id="actualNote" rows="2" style="resize:vertical" placeholder="Mikä yllätti? Mikä toimi hyvin?"></textarea></div>
+      <button class="btn-sm btn-primary" id="saveToHistoryBtn" style="width:100%;padding:11px;font-size:14px">📚 Tallenna historiaan</button>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="btn-sm btn-ghost" id="excelBtn" style="flex:1;padding:10px">📊 Vie Excel</button>
+      <button class="btn-sm btn-ghost" id="printBtn" style="flex:1;padding:10px">🖨 Tulosta</button>
+    </div>
+
+  </div><!-- /view-tulokset -->
+
+  <!-- ═══ VIEW: HISTORIA ═══ -->
+  <div class="view" id="view-historia">
+
+    <div id="histStats"></div>
+    <div id="histList"></div>
+
+  </div>
+
+  <!-- ═══ VIEW: TIETOKANTA ═══ -->
+  <div class="view" id="view-tietokanta">
+
+    <div class="card">
+      <div class="card-title">Olosuhdeparametrit</div>
+      <div class="field-row">
+        <div class="field"><label>Ei hissiä [/kerros]</label><input type="number" step="0.01" min="0" id="paramNoElevator" value="0.05"></div>
+        <div class="field"><label>Henkilöhissi [/kerros]</label><input type="number" step="0.01" min="0" id="paramPassengerElevator" value="0.02"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Pysäköinti &gt;50m</label><input type="number" step="0.01" min="0" id="paramParkingFar" value="0.03"></div>
+        <div class="field"><label>Vaativa suojaus</label><input type="number" step="0.01" min="0" id="paramProtection" value="0.02"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px">
+      <div class="card-title">Työtehtävätietokanta</div>
+      <div style="display:flex;gap:7px;margin-bottom:10px">
+        <button class="btn-sm btn-primary" id="dbAddRow" style="flex:1;padding:9px">+ Uusi tehtävä</button>
+        <button class="btn-sm btn-ghost" id="dbExportBtn" style="flex:1;padding:9px">Vie JSON</button>
+        <button class="btn-sm btn-danger" id="dbResetBtn" style="flex:1;padding:9px">Palauta</button>
+      </div>
+      <div class="db-table-scroll">
+        <table class="db-table">
+          <thead><tr><th>Ryhmä</th><th>Tehtävä</th><th>Yks.</th><th>T3</th><th>Mat.€</th><th>Huomio</th><th></th></tr></thead>
+          <tbody id="dbBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:7px;margin-bottom:12px">
+      <button class="btn-sm btn-ghost" id="jsonBtn" style="flex:1;padding:10px">⬇ Vie projektitiedosto</button>
+      <button class="btn-sm btn-ghost" id="importBtn" style="flex:1;padding:10px">⬆ Avaa projekti</button>
+    </div>
+    <button class="btn-sm btn-danger" id="resetBtn" style="width:100%;padding:10px;margin-bottom:12px">↺ Uusi laskelma</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+
+  </div>
+
+</div><!-- /scroll-area -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-view="laskenta">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+    Laskenta
+  </button>
+  <button class="nav-item" data-view="tehtavat">
+    <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+    Tehtävät
+  </button>
+  <button class="nav-item" data-view="tulokset">
+    <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+    Tulokset
+  </button>
+  <button class="nav-item" data-view="historia">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+    Historia
+  </button>
+  <button class="nav-item" data-view="tietokanta">
+    <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+    Tietokanta
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const STORAGE_KEY='t3t4_v3';
+
+// ── DEFAULT DATA ──
+const defaultTasks=[
+ {id:'floor_demo',cat:'Purku ja pohjat',name:'Vanhan lattian purku (uiva)',unit:'m²',t3:0.10,material:0,note:'Sis. siirron huoneen nurkkaan, ei uloskantoa.'},
+ {id:'wallpaper_remove',cat:'Purku ja pohjat',name:'Tapettien irrotus',unit:'m²',t3:0.20,material:0,note:'Kerrosten määrä vaikuttaa.'},
+ {id:'patch_fill',cat:'Purku ja pohjat',name:'Seinien osatasoitus ja hionta',unit:'m²',t3:0.08,material:0,note:'Kevyt paikkakittaus.'},
+ {id:'skimcoat',cat:'Purku ja pohjat',name:'Seinien ylitasoitus',unit:'m²',t3:0.30,material:0,note:'Koko pinta; käytä vain epätasaisille pinnoille.'},
+ {id:'prime',cat:'Maalaus ja tapetointi',name:'Seinien pohjamaalaus',unit:'m²',t3:0.07,material:0,note:'Telaus rullaavassa tilassa.'},
+ {id:'paint1',cat:'Maalaus ja tapetointi',name:'Seinien 1. pintamaalaus',unit:'m²',t3:0.08,material:0,note:'Ensimmäinen pintakerros.'},
+ {id:'paint2',cat:'Maalaus ja tapetointi',name:'Seinien 2. pintamaalaus',unit:'m²',t3:0.06,material:0,note:'Pinta ei enää ime; linjat ovat auki.'},
+ {id:'wallpaper_free',cat:'Maalaus ja tapetointi',name:'Tapetointi (vapaa kohdistus)',unit:'m²',t3:0.18,material:0,note:'Vapaa kohdistus.'},
+ {id:'wallpaper_match',cat:'Maalaus ja tapetointi',name:'Tapetointi (kohdistettava)',unit:'m²',t3:0.216,material:0,note:'+20 % vapaaseen verrattuna.'},
+ {id:'frame_prep',cat:'Ovet ja karmit',name:'Karmien kittaus ja hionta',unit:'kpl',t3:0.35,material:0,note:'Yksi oviaukko, molemmat puolet.'},
+ {id:'frame_paint1',cat:'Ovet ja karmit',name:'Karmien 1. pintamaalaus',unit:'kpl',t3:0.25,material:0,note:'Sivellin tai pikkutela.'},
+ {id:'frame_paint2',cat:'Ovet ja karmit',name:'Karmien 2. pintamaalaus',unit:'kpl',t3:0.15,material:0,note:'Kevyt välihionta T4-ajassa.'},
+ {id:'floor_install',cat:'Lattiat ja listat',name:'Laminaatin/vinyylin asennus',unit:'m²',t3:0.25,material:0,note:'Uiva asennus, sis. alusmateriaalin.'},
+ {id:'skirting',cat:'Lattiat ja listat',name:'Jalkalistojen asennus',unit:'jm',t3:0.06,material:0,note:'Naulain/liima.'},
+ {id:'waste_bag',cat:'Logistiikka ja siirrot',name:'Purkujätteen kanto',unit:'säkki',t3:0.20,material:0,note:'Keskiarvo 0,15–0,25 h.'},
+ {id:'board_carry',cat:'Logistiikka ja siirrot',name:'Raskas levykanto',unit:'kpl',t3:0.075,material:0,note:'Keskiarvo 0,05–0,10 h.'},
+ {id:'floor_carry',cat:'Logistiikka ja siirrot',name:'Lattiapäällysteiden sisäänkanto',unit:'m²',t3:0.015,material:0,note:'Keskiarvo 0,01–0,02 h.'}
+];
+const defaults={
+ project:{projectName:'',customer:'',address:'',estimator:'',wallArea:0,wallCondition:'patch',
+  floor:1,elevator:'Kyllä',parking:'Pihassa',protection:'Normaali',manualFriction:0,baseT4:1.25,
+  wageRate:19.56,employerCostsPct:22,paidAbsencePct:48,wastePct:5,overheadPct:10,marginPct:25,vatPct:0,otherCosts:0},
+ params:{noElevator:0.05,passengerElevator:0.02,parkingFar:0.03,protection:0.02},
+ tasks:defaultTasks,qty:{},history:[]
+};
+
+let state=deepClone(defaults);
+let lastCalc=null;
+let saveTimer=null;
+
+// ── UTILS ──
+const $=id=>document.getElementById(id);
+function deepClone(x){return JSON.parse(JSON.stringify(x))}
+function n(v,d=0){const x=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(x)?x:d}
+function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
+function fi(v,dec=2){return new Intl.NumberFormat('fi-FI',{minimumFractionDigits:dec,maximumFractionDigits:dec}).format(Number.isFinite(v)?v:0)}
+function eur(v){return new Intl.NumberFormat('fi-FI',{style:'currency',currency:'EUR'}).format(Number.isFinite(v)?v:0)}
+function esc(s){return String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+function xmlEsc(s){return String(s??'').replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}
+function getVal(id){return $(id)?$(id).value:''}
+function setVal(id,v){if($(id))$(id).value=v??''}
+
+function toast(msg,err=false){
+  const el=$('toast');el.textContent=msg;
+  el.className='toast show'+(err?' err':'');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.className='toast',2400)
+}
+
+// ── STORAGE ──
+function save(show=true){
+  syncInputsToState();
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch(e){}
+  if(show)toast('Tallennettu ✓')
+}
+function load(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('t3t4_remonttilaskuri_v2');
+    if(!raw)return;
+    const parsed=JSON.parse(raw);
+    const oldP=parsed.project||{};
+    const mP={...deepClone(defaults.project),...oldP};
+    if(oldP.hourCost!=null&&oldP.wageRate==null)mP.wageRate=Math.max(0,n(oldP.hourCost))/1.70;
+    let tasks=Array.isArray(parsed.tasks)&&parsed.tasks.length?parsed.tasks:deepClone(defaultTasks);
+    if(!tasks.some(t=>t.id==='patch_fill')){
+      const idx=Math.max(0,tasks.findIndex(t=>t.id==='skimcoat'));
+      tasks.splice(idx,0,deepClone(defaultTasks.find(t=>t.id==='patch_fill')));
+    }
+    state={...deepClone(defaults),...parsed,
+      project:mP,
+      params:{...deepClone(defaults.params),...(parsed.params||{})},
+      tasks,qty:parsed.qty||{},
+      history:Array.isArray(parsed.history)?parsed.history:[]
+    }
+  }catch(e){toast('Tallennetun tiedon lukeminen epäonnistui.',true)}
+}
+function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>save(false),400)}
+
+// ── SYNC ──
+function syncInputsToState(){
+  const p=state.project;
+  ['projectName','customer','address','estimator','wallCondition','elevator','parking','protection']
+    .forEach(k=>p[k]=getVal(k));
+  ['wallArea','floor','manualFriction','baseT4','wageRate','employerCostsPct','paidAbsencePct',
+   'wastePct','overheadPct','marginPct','vatPct','otherCosts']
+    .forEach(k=>p[k]=n(getVal(k),defaults.project[k]));
+  state.params.noElevator=n(getVal('paramNoElevator'),defaults.params.noElevator);
+  state.params.passengerElevator=n(getVal('paramPassengerElevator'),defaults.params.passengerElevator);
+  state.params.parkingFar=n(getVal('paramParkingFar'),defaults.params.parkingFar);
+  state.params.protection=n(getVal('paramProtection'),defaults.params.protection);
+}
+function populateInputs(){
+  const p=state.project;
+  Object.keys(p).forEach(k=>{if($(k))setVal(k,p[k])});
+  setVal('paramNoElevator',state.params.noElevator);
+  setVal('paramPassengerElevator',state.params.passengerElevator);
+  setVal('paramParkingFar',state.params.parkingFar);
+  setVal('paramProtection',state.params.protection);
+}
+
+// ── CALCULATION ──
+function calcFactors(){
+  const p=state.project,pa=state.params;
+  const floor=Math.max(1,Math.round(n(p.floor,1)));
+  let elev=0;
+  if(p.elevator==='Ei')elev=(floor-1)*pa.noElevator;
+  else if(p.elevator==='Vain henkilöhissi')elev=(floor-1)*pa.passengerElevator;
+  const parking=p.parking==='> 50 m'?pa.parkingFar:0;
+  const protection=p.protection==='Vaativa'?pa.protection:0;
+  const manual=Math.max(0,n(p.manualFriction))/100;
+  const friction=1+elev+parking+protection+manual;
+  const base=Math.max(1,n(p.baseT4,1.25));
+  return{floor,elev,parking,protection,manual,friction,base,total:base*friction};
+}
+function calculate(){
+  syncInputsToState();
+  const p=state.project,f=calcFactors();
+  const waste=Math.max(0,n(p.wastePct))/100;
+  const wageRate=Math.max(0,n(p.wageRate));
+  const employerRate=Math.max(0,n(p.employerCostsPct))/100;
+  const paidAbsenceRate=Math.max(0,n(p.paidAbsencePct))/100;
+  const totalLaborAddRate=employerRate+paidAbsenceRate;
+  const effectiveHourCost=wageRate*(1+totalLaborAddRate);
+  let t3=0,t4b=0,t4a=0,baseWages=0,laborAdditions=0,labor=0,mat=0;
+  const rows=[];
+  state.tasks.forEach(task=>{
+    const q=Math.max(0,n(state.qty[task.id]));
+    const rT3=q*Math.max(0,n(task.t3));
+    const rT4B=rT3*f.base;
+    const rT4A=rT4B*f.friction;
+    const rBaseWages=rT4A*wageRate;
+    const rLaborAdd=rBaseWages*totalLaborAddRate;
+    const rLabor=rBaseWages+rLaborAdd;
+    const rMat=q*Math.max(0,n(task.material))*(1+waste);
+    const total=rLabor+rMat;
+    t3+=rT3;t4b+=rT4B;t4a+=rT4A;baseWages+=rBaseWages;laborAdditions+=rLaborAdd;labor+=rLabor;mat+=rMat;
+    rows.push({task,q,t3:rT3,t4b:rT4B,t4a:rT4A,baseWages:rBaseWages,laborAdditions:rLaborAdd,labor:rLabor,mat:rMat,total});
+  });
+  const other=Math.max(0,n(p.otherCosts));
+  const direct=labor+mat+other;
+  const overhead=direct*Math.max(0,n(p.overheadPct))/100;
+  const cost=direct+overhead;
+  const margin=clamp(n(p.marginPct),0,95)/100;
+  const sale=margin<1?cost/(1-margin):0;
+  const vat=sale*Math.max(0,n(p.vatPct))/100;
+  const grand=sale+vat;
+  lastCalc={f,rows,t3,t4b,t4a,wageRate,effectiveHourCost,totalLaborAddRate,baseWages,laborAdditions,labor,mat,other,direct,overhead,cost,margin,sale,vat,grand};
+  return lastCalc;
+}
+
+// ── RENDER: TASK LIST (mobile cards) ──
+function renderTaskList(){
+  const query=getVal('taskSearch').trim().toLowerCase();
+  const f=calcFactors();
+  let html='',cat='';
+  state.tasks.forEach(t=>{
+    if(query&&!`${t.name} ${t.cat} ${t.note}`.toLowerCase().includes(query))return;
+    if(cat!==t.cat){cat=t.cat;html+=`<div class="task-cat-header">${esc(cat)}</div>`}
+    const q=n(state.qty[t.id]);
+    const t3=q*n(t.t3);
+    const t4=t3*f.total;
+    html+=`<div class="task-card">
+      <div>
+        <div class="task-card-name">${esc(t.name)}</div>
+        <div class="task-card-note">${esc(t.note)}</div>
+        <div class="task-card-meta">T3: ${fi(n(t.t3),3)} tth/${esc(t.unit)}</div>
+      </div>
+      <div class="task-card-right">
+        <div class="task-unit">${esc(t.unit)}</div>
+        <input class="qty-input" type="number" min="0" step="0.01"
+          data-qty="${esc(t.id)}" value="${q||''}" placeholder="0" inputmode="decimal">
+        <div class="t4-display${t4?' has-val':''}" data-t4="${esc(t.id)}">${t4?fi(t4,2)+' tth':''}</div>
+      </div>
+    </div>`;
+  });
+  $('taskList').innerHTML=html||'<div class="hist-empty">Ei hakutuloksia.</div>';
+  $('taskList').querySelectorAll('[data-qty]').forEach(inp=>inp.addEventListener('input',e=>{
+    state.qty[e.target.dataset.qty]=Math.max(0,n(e.target.value));
+    updateAll(false);
+  }));
+}
+
+// ── RENDER: FACTORS ──
+function renderFactors(c){
+  const f=c.f;
+  $('totalFactor').textContent=fi(f.total,3);
+  $('factorList').innerHTML=`
+    <div class="factor-row-item"><span>Perus-T4-kerroin</span><strong>× ${fi(f.base,2)}</strong></div>
+    <div class="factor-row-item"><span>Hissi ja kerros</span><strong>+ ${fi(f.elev*100,1)} %</strong></div>
+    <div class="factor-row-item"><span>Pysäköintietäisyys</span><strong>+ ${fi(f.parking*100,1)} %</strong></div>
+    <div class="factor-row-item"><span>Suojaustarve</span><strong>+ ${fi(f.protection*100,1)} %</strong></div>
+    <div class="factor-row-item"><span>Muu lisä</span><strong>+ ${fi(f.manual*100,1)} %</strong></div>
+    <div class="factor-row-item"><span>Työmaan kitkakerroin</span><strong>× ${fi(f.friction,3)}</strong></div>`;
+  $('formulaLine').textContent=`T4 oik. = T3 × ${fi(f.base,2)} × ${fi(f.friction,3)} = T3 × ${fi(f.total,3)}`;
+}
+
+// ── RENDER: SUMMARY ──
+function renderSummary(c){
+  $('kpiT3').textContent=fi(c.t3,2);
+  $('kpiT4Base').textContent=fi(c.t4b,2);
+  $('kpiT4Adj').textContent=fi(c.t4a,2);
+  $('kpiAdded').textContent=fi(c.t4a-c.t3,2);
+  setVal('effectiveHourCost',fi(c.effectiveHourCost,2));
+  $('sumBaseWages').textContent=eur(c.baseWages);
+  $('sumLaborAdditions').textContent=eur(c.laborAdditions);
+  $('sumLabor').textContent=eur(c.labor);
+  $('sumMaterials').textContent=eur(c.mat);
+  $('sumOther').textContent=eur(c.other);
+  $('sumOverhead').textContent=eur(c.overhead);
+  $('sumCost').textContent=eur(c.cost);
+  $('sumSale').textContent=eur(c.sale);
+  $('sumVat').textContent=eur(c.vat);
+  $('sumGrand').textContent=eur(c.grand);
+  const mn=$('marginNotice');
+  if(c.margin>=.95){mn.className='notice bad';mn.textContent='Kate on liian suuri luotettavaan laskentaan.'}
+  else{mn.className='notice good';mn.textContent=`Kate ${fi(c.margin*100,1)} % myyntihinnasta ≈ ${fi(c.cost?((c.sale/c.cost)-1)*100:0,1)} % myyntilisä kustannukselle.`}
+}
+
+// ── RENDER: ENGINE TABLE ──
+function renderEngine(c){
+  let html='';
+  c.rows.filter(r=>r.q>0).forEach(r=>{
+    html+=`<tr>
+      <td><strong>${esc(r.task.name)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(r.task.cat)}</span></td>
+      <td class="num">${fi(r.q,2)} ${esc(r.task.unit)}</td>
+      <td class="num">${fi(r.t3,2)}</td>
+      <td class="num">${fi(r.t4a,2)}</td>
+      <td class="num">${eur(r.labor)}</td>
+      <td class="num">${eur(r.mat)}</td>
+      <td class="num">${eur(r.total)}</td>
+    </tr>`;
+  });
+  $('engBody').innerHTML=html||'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">Syötä määriä Tehtävät-välilehdellä.</td></tr>';
+  $('engT3').textContent=fi(c.t3,2);
+  $('engT4A').textContent=fi(c.t4a,2);
+  $('engLabor').textContent=eur(c.labor);
+  $('engMat').textContent=eur(c.mat);
+  $('engTotal').textContent=eur(c.labor+c.mat);
+}
+
+// ── RENDER: DATABASE ──
+function renderDatabase(){
+  $('dbBody').innerHTML=state.tasks.map((t,i)=>`
+    <tr data-db-row="${i}">
+      <td><input class="db-input" data-k="cat" value="${esc(t.cat)}"></td>
+      <td><input class="db-input" data-k="name" value="${esc(t.name)}"></td>
+      <td><input class="db-input" style="width:48px" data-k="unit" value="${esc(t.unit)}"></td>
+      <td><input class="db-input" type="number" min="0" step="0.001" data-k="t3" value="${n(t.t3)}" style="width:65px"></td>
+      <td><input class="db-input" type="number" min="0" step="0.01" data-k="material" value="${n(t.material)}" style="width:65px"></td>
+      <td><input class="db-input" data-k="note" value="${esc(t.note)}"></td>
+      <td><button class="btn-del" data-del="${i}">✕</button></td>
+    </tr>`).join('');
+  $('dbBody').querySelectorAll('[data-db-row] input').forEach(inp=>inp.addEventListener('change',e=>{
+    const i=+e.target.closest('tr').dataset.dbRow,k=e.target.dataset.k;
+    state.tasks[i][k]=(k==='t3'||k==='material')?Math.max(0,n(e.target.value)):e.target.value;
+    renderTaskList();updateAll();
+  }));
+  $('dbBody').querySelectorAll('[data-del]').forEach(btn=>btn.addEventListener('click',()=>{
+    const i=+btn.dataset.del;
+    if(confirm(`Poistetaanko "${state.tasks[i].name}"?`)){
+      delete state.qty[state.tasks[i].id];
+      state.tasks.splice(i,1);
+      renderDatabase();renderTaskList();updateAll();
+    }
+  }));
+}
+
+// ── HISTORIA ──
+function renderHistory(){
+  const hist=state.history||[];
+  if(!hist.length){
+    $('histStats').innerHTML='';
+    $('histList').innerHTML=`<div class="hist-empty">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <strong>Ei tallennettua historiaa</strong><br>
+      <span style="font-size:12px">Tallenna kohde Tulokset-välilehdeltä kun remontti on valmis.</span>
+    </div>`;
+    return;
+  }
+  // Averages
+  const withActualH=hist.filter(h=>h.actualHours>0);
+  const withActualM=hist.filter(h=>h.actualMaterials>0);
+  let statsHtml='';
+  if(withActualH.length>0){
+    const avgRatio=withActualH.reduce((s,h)=>s+(h.actualHours/h.calcT4a),0)/withActualH.length;
+    const avgDelta=(avgRatio-1)*100;
+    statsHtml+=`<div class="stat-row">
+      <div class="stat-box"><div class="sb-label">Tunnit: laskettu vs. toteutunut</div>
+        <div class="sb-val">${avgDelta>0?'+':''}${fi(avgDelta,1)} %</div>
+        <div class="sb-sub">keskiarvo ${withActualH.length} kohteesta</div></div>`;
+    if(withActualM.length>0){
+      const avgMRatio=withActualM.reduce((s,h)=>s+(h.actualMaterials/h.calcMat),0)/withActualM.length;
+      const avgMDelta=(avgMRatio-1)*100;
+      statsHtml+=`<div class="stat-box"><div class="sb-label">Materiaalit: laskettu vs. toteutunut</div>
+        <div class="sb-val">${avgMDelta>0?'+':''}${fi(avgMDelta,1)} %</div>
+        <div class="sb-sub">keskiarvo ${withActualM.length} kohteesta</div></div>`;
+    }
+    statsHtml+='</div>';
+    $('histStats').innerHTML=statsHtml;
+  } else {
+    $('histStats').innerHTML='';
+  }
+  // List
+  let listHtml='';
+  [...hist].reverse().forEach((h,ri)=>{
+    const i=hist.length-1-ri;
+    const hDelta=h.actualHours>0?((h.actualHours/h.calcT4a)-1)*100:null;
+    const mDelta=h.actualMaterials>0&&h.calcMat>0?((h.actualMaterials/h.calcMat)-1)*100:null;
+    const hClass=hDelta===null?'ok':hDelta>10?'over':hDelta<-10?'under':'ok';
+    const mClass=mDelta===null?'ok':mDelta>10?'over':mDelta<-10?'under':'ok';
+    listHtml+=`<div class="hist-card">
+      <div class="hist-header">
+        <div>
+          <div class="hist-name">${esc(h.projectName||'Nimetön kohde')}</div>
+          <div class="hist-date">${esc(h.date)} · ${esc(h.address||'')}</div>
+        </div>
+      </div>
+      <div class="hist-meta">${esc(h.customer||'')}${h.estimator?' · '+esc(h.estimator):''}</div>
+      <div class="hist-kpis">
+        <div class="hist-kpi">
+          <div class="hk-label">T4 laskettu</div>
+          <div class="hk-val">${fi(h.calcT4a,1)} tth</div>
+          ${h.actualHours>0?`<div class="hk-actual ${hClass}">Tot: ${fi(h.actualHours,1)} tth (${hDelta>0?'+':''}${fi(hDelta,1)} %)</div>`:'<div class="hk-actual ok">Ei toteutunutta</div>'}
+        </div>
+        <div class="hist-kpi">
+          <div class="hk-label">Mat. laskettu</div>
+          <div class="hk-val">${eur(h.calcMat)}</div>
+          ${h.actualMaterials>0?`<div class="hk-actual ${mClass}">Tot: ${eur(h.actualMaterials)} (${mDelta>0?'+':''}${fi(mDelta,1)} %)</div>`:'<div class="hk-actual ok">Ei toteutunutta</div>'}
+        </div>
+        <div class="hist-kpi">
+          <div class="hk-label">Tarjous</div>
+          <div class="hk-val">${eur(h.grand)}</div>
+          <div class="hk-actual ok">Kate ${fi(h.margin*100,1)} %</div>
+        </div>
+      </div>
+      ${h.actualNote?`<div class="notice info" style="margin-bottom:8px">💡 ${esc(h.actualNote)}</div>`:''}
+      <div class="hist-actions">
+        <button class="btn-sm btn-danger" data-del-hist="${i}">Poista</button>
+      </div>
+    </div>`;
+  });
+  $('histList').innerHTML=listHtml;
+  $('histList').querySelectorAll('[data-del-hist]').forEach(btn=>btn.addEventListener('click',()=>{
+    const i=+btn.dataset.delHist;
+    if(confirm('Poistetaanko tämä historiamerkintä?')){
+      state.history.splice(i,1);save(false);renderHistory();
+    }
+  }));
+}
+
+// ── UPDATE ALL ──
+function updateAll(rebuildTasks=true){
+  const c=calculate();
+  if(rebuildTasks)renderTaskList();
+  else{
+    document.querySelectorAll('[data-t4]').forEach(el=>{
+      const r=c.rows.find(x=>x.task.id===el.dataset.t4);
+      if(r){el.textContent=r.t4a?fi(r.t4a,2)+' tth':'';el.className='t4-display'+(r.t4a?' has-val':'')}
+    });
+  }
+  renderFactors(c);renderSummary(c);renderEngine(c);
+  scheduleSave();
+}
+
+// ── NAV ──
+function switchView(name){
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
+  $('scrollArea').scrollTop=0;
+  if(name==='historia')renderHistory();
+}
+
+// ── BINDINGS ──
+function bind(){
+  document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>switchView(btn.dataset.view)));
+
+  const liveIds=['projectName','customer','address','estimator','wallArea','floor','elevator',
+    'parking','protection','manualFriction','baseT4','wageRate','employerCostsPct','paidAbsencePct',
+    'wastePct','overheadPct','marginPct','vatPct','otherCosts'];
+  liveIds.forEach(id=>{const el=$(id);if(el)el.addEventListener('input',()=>updateAll(false))});
+  ['elevator','parking','protection','wallCondition'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',()=>updateAll(false))});
+  $('taskSearch').addEventListener('input',renderTaskList);
+
+  $('saveBtn').onclick=()=>save(true);
+  $('printBtn').onclick=()=>window.print();
+  $('excelBtn').onclick=exportExcel;
+  $('jsonBtn').onclick=exportProject;
+  $('importBtn').onclick=()=>$('importFile').click();
+  $('importFile').onchange=importProject;
+  $('clearQtyBtn').onclick=()=>{if(confirm('Tyhjennetäänkö kaikki määrät?')){state.qty={};renderTaskList();updateAll()}};
+  $('applyWallBtn').onclick=()=>{
+    syncInputsToState();
+    const area=Math.max(0,n(state.project.wallArea));
+    const cond=state.project.wallCondition;
+    if(cond!=='none'&&area<=0){toast('Syötä seinäpinta-ala ensin.',true);return}
+    if(cond==='none'){state.qty.patch_fill=0;state.qty.skimcoat=0}
+    else if(cond==='patch'){state.qty.patch_fill=area;state.qty.skimcoat=0}
+    else{state.qty.skimcoat=area;state.qty.patch_fill=0}
+    renderTaskList();updateAll();toast('Pohjatyö asetettu ✓');
+  };
+  $('resetBtn').onclick=()=>{if(confirm('Aloitetaanko uusi laskelma?')){state.project=deepClone(defaults.project);state.qty={};populateInputs();renderTaskList();updateAll();toast('Uusi laskelma aloitettu.')}};
+  $('dbAddRow').onclick=()=>{state.tasks.push({id:'custom_'+Date.now(),cat:'Omat työtehtävät',name:'Uusi tehtävä',unit:'kpl',t3:0,material:0,note:''});renderDatabase();};
+  $('dbExportBtn').onclick=()=>download('T3_T4_tietokanta.json',JSON.stringify({version:3,tasks:state.tasks,params:state.params},null,2),'application/json');
+  $('dbResetBtn').onclick=()=>{if(confirm('Palautetaanko oletustietokanta?')){state.tasks=deepClone(defaultTasks);state.qty={};renderDatabase();renderTaskList();updateAll();toast('Oletustietokanta palautettu.')}};
+
+  // TALLENNA HISTORIAAN
+  $('saveToHistoryBtn').onclick=()=>{
+    syncInputsToState();
+    const c=lastCalc||calculate();
+    const p=state.project;
+    if(!p.projectName){toast('Anna kohteelle nimi ensin.',true);return}
+    const actualHours=n(getVal('actualHours'));
+    const actualMaterials=n(getVal('actualMaterials'));
+    const actualNote=getVal('actualNote').trim();
+    const entry={
+      id:Date.now(),
+      date:new Date().toLocaleDateString('fi-FI'),
+      projectName:p.projectName,customer:p.customer,address:p.address,estimator:p.estimator,
+      floor:p.floor,elevator:p.elevator,
+      calcT3:c.t3,calcT4a:c.t4a,calcMat:c.mat,
+      cost:c.cost,sale:c.sale,grand:c.grand,margin:c.margin,
+      actualHours,actualMaterials,actualNote,
+      snapshot:deepClone(state.qty)
+    };
+    if(!Array.isArray(state.history))state.history=[];
+    state.history.push(entry);
+    save(false);
+    setVal('actualHours','');setVal('actualMaterials','');setVal('actualNote','');
+    toast('Tallennettu historiaan ✓');
+    setTimeout(()=>switchView('historia'),600);
+  };
+
+  // MENU BUTTON (extra actions)
+  $('menuBtn').onclick=()=>{
+    const actions=['⬇ Vie projektitiedosto','⬆ Avaa projekti','↺ Uusi laskelma'];
+    const choice=actions.indexOf(prompt('Valitse toiminto:\n1. '+actions[0]+'\n2. '+actions[1]+'\n3. '+actions[2]+'\n\nKirjoita numero (1-3):'));
+    if(choice===0)exportProject();
+    else if(choice===1)$('importFile').click();
+    else if(choice===2)$('resetBtn').click();
+  };
+}
+
+// ── EXPORT / IMPORT ──
+function download(name,data,type){
+  const blob=data instanceof Blob?data:new Blob([data],{type});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)
+}
+function safeName(){return(state.project.projectName||'remontti').trim().replace(/[^a-zA-Z0-9äöåÄÖÅ_-]+/g,'_')||'remontti'}
+function exportProject(){save(false);download(`${safeName()}_projekti.json`,JSON.stringify({app:'T3/T4 Remonttilaskuri v3',version:3,exported:new Date().toISOString(),data:state},null,2),'application/json');toast('Projektitiedosto ladattu.')}
+function importProject(ev){
+  const file=ev.target.files[0];if(!file)return;
+  const rd=new FileReader();rd.onload=()=>{
+    try{
+      const o=JSON.parse(rd.result),d=o.data||o;
+      if(!d.project||!Array.isArray(d.tasks))throw new Error('Virheellinen rakenne');
+      state={...deepClone(defaults),...d,
+        project:{...deepClone(defaults.project),...d.project},
+        params:{...deepClone(defaults.params),...(d.params||{})},
+        tasks:d.tasks,qty:d.qty||{},history:Array.isArray(d.history)?d.history:[]
+      };
+      populateInputs();renderDatabase();renderTaskList();updateAll();save(false);
+      toast('Projekti avattu ✓');
+    }catch(e){toast('Tiedostoa ei voitu avata.',true)}
+    finally{ev.target.value=''}
+  };rd.readAsText(file)
+}
+
+// ── EXCEL EXPORT (same offline ZIP approach) ──
+const crcTable=(()=>{let t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xffffffff;for(const b of u8)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0}
+function u16(n){return new Uint8Array([n&255,(n>>>8)&255])}function u32(n){return new Uint8Array([n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255])}
+function concat(arr){let len=arr.reduce((a,b)=>a+b.length,0),out=new Uint8Array(len),p=0;arr.forEach(x=>{out.set(x,p);p+=x.length});return out}
+function zipStore(files){const enc=new TextEncoder(),locals=[],centrals=[];let offset=0;for(const f of files){const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);const lh=concat([u32(0x04034b50),u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),name]);locals.push(lh,data);const ch=concat([u32(0x02014b50),u16(20),u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]);centrals.push(ch);offset+=lh.length+data.length}const central=concat(centrals),local=concat(locals),end=concat([u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(central.length),u32(local.length),u16(0)]);return new Blob([local,central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function colName(i){let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s}
+function sheetXml(rows,widths=[]){let xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';if(widths.length)xml+='<cols>'+widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols>';xml+='<sheetData>';rows.forEach((row,ri)=>{xml+=`<row r="${ri+1}">`;row.forEach((v,ci)=>{if(v===null||v===undefined||v==='')return;const ref=colName(ci)+(ri+1);if(typeof v==='number'&&Number.isFinite(v))xml+=`<c r="${ref}" s="${ri===0?1:ci>=3?2:0}"><v>${v}</v></c>`;else xml+=`<c r="${ref}" t="inlineStr" s="${ri===0?1:0}"><is><t>${xmlEsc(v)}</t></is></c>`});xml+='</row>'});xml+='</sheetData></worksheet>';return xml}
+function exportExcel(){
+  const c=lastCalc||calculate(),p=state.project,f=c.f;
+  const summary=[['T3/T4 REMONTTILASKELMA v3'],['Kohde',p.projectName],['Asiakas',p.customer],['Osoite',p.address],['Laskelman tekijä',p.estimator],[],
+    ['OLOSUHTEET',''],['Kerros',f.floor],['Hissi',p.elevator],['Pysäköinti',p.parking],
+    ['Perus-T4-kerroin',f.base],['Työmaan kitkakerroin',f.friction],['Kokonaiskerroin',f.total],[],
+    ['KUSTANNUKSET','€'],['Työkustannus yhteensä',c.labor],['Materiaalit',c.mat],['Muut suorat',c.other],
+    ['Yleiskustannukset',c.overhead],['Omakustannushinta',c.cost],['Myyntihinta alv 0%',c.sale],['ALV',c.vat],['Tarjous yhteensä',c.grand]];
+  const detail=[['Ryhmä','Tehtävä','Yks.','Määrä','T3 tth','T4 oik. tth','Työ €','Mat. €','Yht. €']];
+  c.rows.filter(r=>r.q>0).forEach(r=>detail.push([r.task.cat,r.task.name,r.task.unit,r.q,n(r.task.t3),r.t4a,r.labor,r.mat,r.total]));
+  detail.push(['YHTEENSÄ','','','',c.t3,c.t4a,c.labor,c.mat,c.labor+c.mat]);
+  const db=[['Ryhmä','Tehtävä','Yks.','T3 tth/yks.','Mat. €/yks.','Huomio']];
+  state.tasks.forEach(t=>db.push([t.cat,t.name,t.unit,n(t.t3),n(t.material),t.note]));
+  const hist=[['Päivämäärä','Kohde','Asiakas','T4 laskettu','T4 toteutunut','Delta %','Mat. laskettu','Mat. toteutunut','Delta %','Tarjous','Kate %','Huomio']];
+  (state.history||[]).forEach(h=>{
+    const hd=h.actualHours>0?fi((h.actualHours/h.calcT4a-1)*100,1):'';
+    const md=h.actualMaterials>0&&h.calcMat>0?fi((h.actualMaterials/h.calcMat-1)*100,1):'';
+    hist.push([h.date,h.projectName,h.customer,h.calcT4a,h.actualHours||'',hd,h.calcMat,h.actualMaterials||'',md,h.grand,fi(h.margin*100,1),h.actualNote]);
+  });
+  const stylesXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF163654"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const files=[
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Yhteenveto" sheetId="1" r:id="rId1"/><sheet name="Laskenta" sheetId="2" r:id="rId2"/><sheet name="Tietokanta" sheetId="3" r:id="rId3"/><sheet name="Historia" sheetId="4" r:id="rId4"/></sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet4.xml"/><Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/styles.xml',data:stylesXml},
+    {name:'xl/worksheets/sheet1.xml',data:sheetXml(summary,[28,28])},
+    {name:'xl/worksheets/sheet2.xml',data:sheetXml(detail,[24,36,10,12,12,14,14,14,14])},
+    {name:'xl/worksheets/sheet3.xml',data:sheetXml(db,[24,38,10,13,17,52])},
+    {name:'xl/worksheets/sheet4.xml',data:sheetXml(hist,[14,28,18,14,14,10,14,14,10,14,10,40])}
+  ];
+  download(`${safeName()}_T3_T4_v3.xlsx`,zipStore(files));toast('Excel ladattu ✓')
+}
+
+// ── INIT ──
+function init(){
+  load();populateInputs();bind();renderDatabase();renderTaskList();updateAll(false);
+}
+init();
+</script>
+</body>
+</html>
